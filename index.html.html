@@ -137,88 +137,61 @@
       pointer-events: none;
     }
 
-    /* Barra superior unificada (sin separar 2027 · BTS EDITION y Cambiar fondo) */
-    .top-pill {
+    .top-bar {
       position: fixed;
       top: 18px;
       left: 50%;
       transform: translateX(-50%);
-      display: inline-flex;
+      display: flex;
       align-items: center;
-      gap: 10px;
-      padding: 5px 6px 5px 16px;
-      border-radius: 999px;
-      background: rgba(12, 11, 9, 0.84);
-      border: 1px solid rgba(230, 195, 106, 0.45);
-      backdrop-filter: blur(6px);
+      gap: 8px;
       z-index: 20;
       pointer-events: auto;
-      white-space: nowrap;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+      flex-wrap: wrap;
+      justify-content: center;
     }
 
     .bts-badge {
       font-family: system-ui, sans-serif;
       font-size: 0.76rem;
-      letter-spacing: 0.18em;
+      letter-spacing: 0.2em;
       color: var(--gold-soft);
+      background: rgba(12, 11, 9, 0.78);
+      border: 1px solid rgba(230, 195, 106, 0.45);
+      padding: 6px 14px;
+      border-radius: 999px;
+      backdrop-filter: blur(6px);
     }
 
     .balloon-counter {
       font-family: system-ui, sans-serif;
-      font-size: 0.74rem;
+      font-size: 0.76rem;
       font-weight: 700;
       color: #ffd43b;
-      padding: 3px 8px;
+      background: rgba(12, 11, 9, 0.84);
+      border: 1px solid rgba(255, 212, 59, 0.55);
+      padding: 6px 12px;
       border-radius: 999px;
-      background: rgba(255, 212, 59, 0.14);
-      display: none;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
     }
 
     .balloon-counter.show {
-      display: inline-block;
+      opacity: 1;
+      transform: translateY(0);
     }
 
-    .bg-switch-btn, .mute-btn {
+    .bg-switch-btn {
       font-family: system-ui, sans-serif;
       font-size: 0.74rem;
       color: #241607;
       background: linear-gradient(90deg, #b88a2d, #e6c36a);
       border: none;
-      padding: 6px 13px;
+      padding: 6px 12px;
       border-radius: 999px;
       cursor: pointer;
       font-weight: 700;
-    }
-
-    .mute-btn {
-      padding: 6px 10px;
-      background: rgba(230, 195, 106, 0.18);
-      color: var(--gold-soft);
-      border: 1px solid rgba(230, 195, 106, 0.4);
-    }
-
-    .now-playing {
-      position: fixed;
-      top: 58px;
-      left: 50%;
-      transform: translateX(-50%);
-      font-family: system-ui, sans-serif;
-      font-size: 0.74rem;
-      color: #ffe066;
-      background: rgba(7, 7, 11, 0.78);
-      border: 1px solid rgba(255, 212, 59, 0.35);
-      padding: 4px 12px;
-      border-radius: 999px;
-      z-index: 19;
-      opacity: 0;
-      transition: opacity 0.3s ease;
-      pointer-events: none;
-      white-space: nowrap;
-    }
-
-    .now-playing.show {
-      opacity: 1;
     }
 
     .scroll-wrapper {
@@ -398,16 +371,6 @@
       pointer-events: auto;
       cursor: pointer;
     }
-
-    /* Contenedor oculto del reproductor de YouTube */
-    #yt-player-host {
-      position: fixed;
-      width: 1px;
-      height: 1px;
-      opacity: 0;
-      pointer-events: none;
-      left: -9999px;
-    }
   </style>
 </head>
 <body>
@@ -421,7 +384,6 @@
   </div>
 
   <canvas id="canvas"></canvas>
-  <div id="yt-player-host"></div>
 
   <!-- ESCENA 1 -->
   <section id="scene-intro" class="scene">
@@ -432,14 +394,11 @@
 
   <!-- ESCENA 2 -->
   <section id="scene-bts" class="scene hidden">
-    <div class="top-pill">
+    <div class="top-bar">
       <div class="bts-badge">2027 · BTS EDITION</div>
-      <div class="balloon-counter" id="balloonCounter">0/7</div>
+      <div class="balloon-counter" id="balloonCounter">Globos: 0 / 7</div>
       <button class="bg-switch-btn" id="switchBgBtn" type="button">Cambiar fondo</button>
-      <button class="mute-btn" id="muteBtn" type="button" title="Silenciar / Activar">♪</button>
     </div>
-
-    <div class="now-playing" id="nowPlaying">♪ Sonando: Canción 1</div>
 
     <div class="scroll-wrapper" id="scrollWrapper">
       <div class="rod"></div>
@@ -466,17 +425,6 @@
   </div>
 
   <script>
-    // Configura aquí las 7 canciones (ID de YouTube para cada globo)
-    const BALLOON_SONGS = [
-      { title: "Globo 1 · BTS", videoId: "-5q5mZbe3V8" },
-      { title: "Globo 2 · BTS", videoId: "-5q5mZbe3V8" },
-      { title: "Globo 3 · BTS", videoId: "-5q5mZbe3V8" },
-      { title: "Globo 4 · BTS", videoId: "-5q5mZbe3V8" },
-      { title: "Globo 5 · BTS", videoId: "-5q5mZbe3V8" },
-      { title: "Globo 6 · BTS", videoId: "-5q5mZbe3V8" },
-      { title: "Globo 7 · BTS", videoId: "-5q5mZbe3V8" }
-    ];
-
     const LETTER_DATA = {
       title: "Para ti che",
       body: 'Quiero dedicarte estas palabras porque a veces lo que siento no cabe en un simple "gracias" o en un "te quiero". Me sorprende cómo llegaste a mi vida sin hacer ruido y empezaste a ocupar un lugar tan especial; te volviste compañía, alegría, apoyo y una razón para sonreír incluso en los días más difíciles. Gracias por tu forma de ser, por cada conversación, por los momentos compartidos y por esos pequeños detalles que quizá parecen sencillos, pero para mí significan un montón. Gracias por escucharme, por brindarme tu cariño y por hacerme sentir que no estoy a solas ... 🙌🏻',
@@ -489,56 +437,6 @@
       <p class="sign">${LETTER_DATA.sign}</p>
     `;
 
-    // YouTube IFrame API
-    let ytPlayer = null;
-    let ytReady = false;
-    let isMuted = false;
-
-    const ytScript = document.createElement("script");
-    ytScript.src = "https://www.youtube.com/iframe_api";
-    document.head.appendChild(ytScript);
-
-    window.onYouTubeIframeAPIReady = function () {
-      ytPlayer = new YT.Player("yt-player-host", {
-        height: "1",
-        width: "1",
-        videoId: BALLOON_SONGS[0].videoId,
-        playerVars: {
-          autoplay: 0,
-          controls: 0,
-          playsinline: 1,
-          rel: 0
-        },
-        events: {
-          onReady: () => { ytReady = true; }
-        }
-      });
-    };
-
-    const nowPlayingEl = document.getElementById("nowPlaying");
-    let nowPlayingTimer = null;
-
-    function playSongForBalloon(index) {
-      const song = BALLOON_SONGS[index % BALLOON_SONGS.length];
-      nowPlayingEl.textContent = `♪ ${song.title}`;
-      nowPlayingEl.classList.add("show");
-      clearTimeout(nowPlayingTimer);
-      nowPlayingTimer = setTimeout(() => nowPlayingEl.classList.remove("show"), 3200);
-
-      if (isMuted) return;
-
-      if (ytReady && ytPlayer && typeof ytPlayer.loadVideoById === "function") {
-        try {
-          ytPlayer.loadVideoById({ videoId: song.videoId, startSeconds: 0 });
-          ytPlayer.unMute();
-          ytPlayer.setVolume(80);
-          ytPlayer.playVideo();
-          return;
-        } catch (_) {}
-      }
-      playPopSound(440 + index * 65);
-    }
-
     const canvas = document.getElementById("canvas");
     const ctx = canvas.getContext("2d");
 
@@ -550,14 +448,15 @@
     window.addEventListener("resize", resize);
     resize();
 
+    // intro -> bts (con lazo) -> popping (reventar 7 globos) -> detached (carta abierta)
     let stage = "intro";
     let tick = 0;
     let poppedCount = 0;
     const TARGET_BALLOONS = 7;
 
+    // Sonido suave de pop usando Web Audio API (sin archivos externos)
     let audioCtx = null;
     function playPopSound(pitch = 420) {
-      if (isMuted) return;
       try {
         if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
         const osc = audioCtx.createOscillator();
@@ -592,7 +491,8 @@
         swaySpeed: 0.015 + Math.random() * 0.015,
         phase: Math.random() * Math.PI * 2,
         rx,
-        ry: rx * 1.28
+        ry: rx * 1.28,
+        popped: false
       };
     }
 
@@ -711,6 +611,7 @@
       ctx.fillStyle = grad;
       ctx.fill();
 
+      // Pequeño brillo extra durante el reto de los 7 globos
       if (stage === "popping") {
         ctx.beginPath();
         ctx.arc(x - b.rx * 0.32, y - b.ry * 0.32, 4.5, 0, Math.PI * 2);
@@ -782,7 +683,6 @@
     const btsBgWrap = document.getElementById("bts-bg-wrap");
     const btsBgImg = document.getElementById("bts-bg-img");
     const switchBgBtn = document.getElementById("switchBgBtn");
-    const muteBtn = document.getElementById("muteBtn");
     const balloonCounter = document.getElementById("balloonCounter");
     const sceneIntro = document.getElementById("scene-intro");
     const sceneBts = document.getElementById("scene-bts");
@@ -803,16 +703,8 @@
       bgIndex = (bgIndex + 1) % bgOptions.length;
       btsBgImg.style.opacity = "0.25";
       btsBgImg.src = bgOptions[bgIndex];
+      switchBgBtn.textContent = "Cambiar fondo";
       btsBgImg.onload = () => { btsBgImg.style.opacity = "0.92"; };
-    });
-
-    muteBtn.addEventListener("click", (e) => {
-      e.stopPropagation();
-      isMuted = !isMuted;
-      muteBtn.textContent = isMuted ? "×" : "♪";
-      if (ytPlayer && typeof ytPlayer.mute === "function") {
-        isMuted ? ytPlayer.mute() : ytPlayer.unMute();
-      }
     });
 
     btsBgImg.addEventListener("error", () => {
@@ -833,7 +725,7 @@
       scrollWrapper.classList.add("untied");
       stage = "popping";
       poppedCount = 0;
-      balloonCounter.textContent = `0/${TARGET_BALLOONS}`;
+      balloonCounter.textContent = `Globos: 0 / ${TARGET_BALLOONS}`;
       balloonCounter.classList.add("show");
       statusNote.textContent = "Toca 7 globos para reventarlos y abrir la carta";
       playPopSound(520);
@@ -852,11 +744,7 @@
       scrollWrapper.classList.remove("detached-mode");
       scrollWrapper.classList.remove("untied");
       balloonCounter.classList.remove("show");
-      nowPlayingEl.classList.remove("show");
       poppedCount = 0;
-      if (ytPlayer && typeof ytPlayer.stopVideo === "function") {
-        try { ytPlayer.stopVideo(); } catch (_) {}
-      }
       setTimeout(() => {
         ribbon.classList.remove("untied");
         stage = "bts";
@@ -864,9 +752,10 @@
       }, 260);
     }
 
+    // Detectar toque en globos durante el reto de los 7 globos
     window.addEventListener("pointerdown", (e) => {
       if (stage !== "popping") return;
-      if (e.target.closest(".top-pill") || e.target.closest("#closeLetterBtn")) return;
+      if (e.target.closest(".top-bar") || e.target.closest("#closeLetterBtn")) return;
 
       const px = e.clientX;
       const py = e.clientY;
@@ -876,12 +765,11 @@
         const dx = (px - b.x) / (b.rx * 1.45);
         const dy = (py - b.y) / (b.ry * 1.35);
         if (dx * dx + dy * dy <= 1) {
-          const songIndex = poppedCount;
           spawnPopSparks(b.x, b.y, 28, 5.5);
-          playSongForBalloon(songIndex);
+          playPopSound(480 + poppedCount * 55);
           Object.assign(b, createBalloon(false));
           poppedCount++;
-          balloonCounter.textContent = `${Math.min(poppedCount, TARGET_BALLOONS)}/${TARGET_BALLOONS}`;
+          balloonCounter.textContent = `Globos: ${Math.min(poppedCount, TARGET_BALLOONS)} / ${TARGET_BALLOONS}`;
 
           if (poppedCount >= TARGET_BALLOONS) {
             statusNote.textContent = "¡Fuegos artificiales! Abriendo carta...";
